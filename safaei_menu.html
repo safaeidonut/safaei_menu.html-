@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دونات صفایی</title>
+<style>
+body{margin:0;font-family:Tahoma,sans-serif;background:#fff6ec;color:#3b2418;padding-bottom:150px}
+header{background:#8a3b2a;color:#fff;text-align:center;padding:24px;font-size:22px}
+h2{margin:20px 16px 8px;font-size:17px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;margin:8px 12px;padding:14px;border-radius:14px}
+.item small{display:block;color:#8a6a58;margin-top:6px}
+button{font:inherit;border:0;border-radius:10px;background:#8a3b2a;color:#fff;min-width:38px;height:38px}
+.qty input{width:52px;height:34px;margin:0 4px;text-align:center;font:inherit;border:1px solid #ccb;border-radius:8px}
+#box{display:none;margin-top:8px}#box textarea{width:100%;height:90px;font:inherit;box-sizing:border-box}#box a{display:block;padding:10px;background:#2e7d32;color:#fff;border-radius:10px;text-decoration:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px;box-shadow:0 -2px 10px #0002;text-align:center}
+footer button{width:100%;margin-top:8px;height:46px}
+</style>
+</head>
+<body>
+<header>🍩 پخش و توزیع دونات صفایی</header>
+<div id="list"></div>
+<footer><div id="total">جمع: ۰ تومان</div><button id="send">ثبت سفارش</button><div id="box"><textarea id="order"></textarea><a id="sms">ارسال پیامک ✉️</a><small>اگر پیامک باز نشد، متن را کپی کنید و به 09136033739 بفرستید.</small></div></footer>
+<script>
+const PHONE = "09136033739"; // شماره دریافت سفارش
+const P = [["باقلوا",48000,"دانه"],["دونات نارگیلی",55000,"دانه"],["شکلاتی",55000,"دانه"],["پنجیک",55000,"دانه"],
+["تخته‌ای",500000,"کیلو"],["نان خامه‌ای",900000,"کیلو"],["نارنجکی",820000,"کیلو"],["کنجدی",700000,"کیلو"],
+["نارگیلی",500000,"کیلو"],["تگرال",900000,"کیلو"],["کیک یزدی",970000,"کیلو"]];
+const q = P.map(() => 0), fa = n => n.toLocaleString("fa-IR");
+const sum = () => P.reduce((s, p, i) => s + p[1] * q[i], 0);
+list.insertAdjacentHTML("beforeend", "<h2>محصولات</h2>");
+P.forEach((p, i) => {
+  list.insertAdjacentHTML("beforeend", `<div class="item"><div>${p[0]}<small>${fa(p[1])} تومان</small></div>
+  <div class="qty"><button data-i="${i}" data-d="1">+</button><input id="q${i}" data-i="${i}" inputmode="numeric" placeholder="۰"><button data-i="${i}" data-d="-1">−</button></div></div>`);
+});
+list.onclick = e => {
+  const {i, d} = e.target.dataset;
+  if (i === undefined) return;
+  q[i] = Math.max(0, q[i] + Number(d));
+  document.getElementById("q" + i).value = q[i] || "";
+  update();
+};
+function update() { total.textContent = `جمع: ${fa(sum())} تومان`; box.style.display = "none"; }
+// ارقام فارسی و عربی هم پذیرفته می‌شود
+list.oninput = e => {
+  const v = e.target.value.replace(/[۰-۹٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/\D/g, "").slice(0, 4);
+  e.target.value = v;
+  q[e.target.dataset.i] = Number(v);
+  update();
+};
+send.onclick = () => {
+  if (!sum()) return alert("اول محصول انتخاب کنید");
+  const text = "سفارش:\n" + P.map((p, i) => q[i] ? `${p[0]}: ${fa(q[i])}` : "").filter(Boolean).join("\n")
+    + `\nجمع: ${fa(sum())} تومان\nنام و آدرس: `;
+  order.value = text;
+  sms.href = `sms:${PHONE}?body=${encodeURIComponent(text)}`;
+  box.style.display = "block";
+};
+order.oninput = () => sms.href = `sms:${PHONE}?body=${encodeURIComponent(order.value)}`;
+</script>
+</body>
+</html>
